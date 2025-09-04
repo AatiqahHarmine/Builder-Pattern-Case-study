@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Builder Pattern Case Study</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9fafc;
+      color: #333;
+    }
+    header {
+      background: #3498db;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    header h1 { margin: 0; font-size: 2rem; }
+    .segment {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .segment h2 {
+      font-size: 1.4rem;
+      margin-top: 0;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin: 10px 0;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select {
+      padding: 8px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      padding: 10px 15px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3498db;
+      color: white;
+      font-weight: bold;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    button:hover {
+      background: #2980b9;
+      transform: scale(1.05);
+    }
+    .orders {
+      margin-top: 15px;
+    }
+    .summary {
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f0f8ff;
+      border-left: 5px solid #3498db;
+      animation: fadeIn 0.3s ease;
+    }
+    .summary h3 { margin: 0 0 10px; font-size: 1.1rem; color: #2c3e50; }
+    .summary ul { list-style: none; padding: 0; margin: 0; }
+    .summary ul li { margin: 6px 0; padding-left: 20px; position: relative; }
+    .summary ul li::before { content: "✔"; position: absolute; left: 0; color: #27ae60; }
+    footer {
+      text-align: center;
+      margin: 40px 0 20px;
+      font-size: 0.9rem;
+      color: #777;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 Builder Pattern Case Study</h1>
+    <p>Interactive multi-order demo</p>
+  </header>
+
+  <!-- Pizza Builder -->
+  <div class="segment">
+    <h2>🍕 Food Delivery – Pizza Builder</h2>
+    <div class="form-group">
+      <label>Size</label>
+      <select id="pizzaSize">
+        <option>Small</option>
+        <option selected>Medium</option>
+        <option>Large</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Toppings (comma separated)</label>
+      <input id="pizzaToppings" placeholder="e.g. Mushrooms, Pepperoni">
+    </div>
+    <div class="form-group">
+      <label>Add-ons (comma separated)</label>
+      <input id="pizzaAddons" placeholder="e.g. Extra Cheese, Olives">
+    </div>
+    <div class="form-group">
+      <label>Delivery</label>
+      <select id="pizzaDelivery">
+        <option>Standard</option>
+        <option>Express</option>
+      </select>
+    </div>
+    <button onclick="buildPizza()">Add Pizza Order</button>
+    <div id="pizzaOrders" class="orders"></div>
+  </div>
+
+  <!-- Laptop Builder -->
+  <div class="segment">
+    <h2>💻 E-commerce – Laptop Builder</h2>
+    <div class="form-group">
+      <label>RAM</label>
+      <select id="laptopRam">
+        <option>8GB</option>
+        <option selected>16GB</option>
+        <option>32GB</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Storage</label>
+      <select id="laptopStorage">
+        <option>256GB SSD</option>
+        <option>512GB SSD</option>
+        <option selected>1TB SSD</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Graphics Card</label>
+      <select id="laptopGpu">
+        <option>Integrated</option>
+        <option>NVIDIA RTX 3060</option>
+        <option selected>NVIDIA RTX 4060</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Warranty (Years)</label>
+      <input id="laptopWarranty" type="number" value="2" min="1" max="5">
+    </div>
+    <button onclick="buildLaptop()">Add Laptop Config</button>
+    <div id="laptopOrders" class="orders"></div>
+  </div>
+
+  <!-- Ride Booking Builder -->
+  <div class="segment">
+    <h2>🚖 Ride-Hailing – Ride Booking Builder</h2>
+    <div class="form-group">
+      <label>Pickup Location</label>
+      <input id="ridePickup" placeholder="e.g. Airport">
+    </div>
+    <div class="form-group">
+      <label>Drop Location</label>
+      <input id="rideDrop" placeholder="e.g. City Center">
+    </div>
+    <div class="form-group">
+      <label>Vehicle Type</label>
+      <select id="rideVehicle">
+        <option>Standard Car</option>
+        <option>Sedan</option>
+        <option selected>Luxury SUV</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Time</label>
+      <input id="rideTime" type="time" value="20:30">
+    </div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select id="ridePayment">
+        <option>Cash</option>
+        <option selected>Credit Card</option>
+        <option>UPI</option>
+      </select>
+    </div>
+    <button onclick="buildRide()">Add Ride Booking</button>
+    <div id="rideOrders" class="orders"></div>
+  </div>
+
+  <!-- Loan Application Builder -->
+  <div class="segment">
+    <h2>🏦 Banking – Loan Application Builder</h2>
+    <div class="form-group">
+      <label>Customer Name</label>
+      <input id="loanName" placeholder="e.g. Alice Johnson">
+    </div>
+    <div class="form-group">
+      <label>Loan Type</label>
+      <select id="loanType">
+        <option>Personal Loan</option>
+        <option selected>Home Loan</option>
+        <option>Car Loan</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Amount</label>
+      <input id="loanAmount" type="number" value="100000">
+    </div>
+    <div class="form-group">
+      <label>Interest Rate</label>
+      <input id="loanInterest" placeholder="e.g. 7.5%">
+    </div>
+    <div class="form-group">
+      <label>Documents (comma separated)</label>
+      <input id="loanDocs" placeholder="e.g. ID Proof, Income Statement">
+    </div>
+    <div class="form-group">
+      <label>Approval Stage</label>
+      <select id="loanStage">
+        <option>Pending</option>
+        <option selected>Under Review</option>
+        <option>Approved</option>
+      </select>
+    </div>
+    <button onclick="buildLoan()">Add Loan Application</button>
+    <div id="loanOrders" class="orders"></div>
+  </div>
+
+  <footer>✨ Thanks to Builder Pattern, you can build multiple custom orders without changing code!</footer>
+
+  <script>
+    function renderSummary(title, details) {
+      let html = `<div class="summary"><h3>${title}</h3><ul>`;
+      for (let key in details) {
+        if (Array.isArray(details[key])) {
+          html += `<li><strong>${key}:</strong> ${details[key].join(", ") || "None"}</li>`;
+        } else {
+          html += `<li><strong>${key}:</strong> ${details[key]}</li>`;
+        }
+      }
+      html += "</ul></div>";
+      return html;
+    }
+
+    // Pizza Builder
+    class Pizza { constructor(size, toppings, addons, delivery) { this.size=size; this.toppings=toppings; this.addons=addons; this.delivery=delivery; } }
+    class PizzaBuilder {
+      constructor() { this.size="Medium"; this.toppings=[]; this.addons=[]; this.delivery="Standard"; }
+      setSize(s){this.size=s;return this;} addTopping(t){this.toppings.push(t);return this;}
+      addAddon(a){this.addons.push(a);return this;} setDelivery(d){this.delivery=d;return this;}
+      build(){return new Pizza(this.size,this.toppings,this.addons,this.delivery);}
+    }
+    function buildPizza() {
+      const toppings = document.getElementById("pizzaToppings").value.split(",").map(t=>t.trim()).filter(Boolean);
+      const addons = document.getElementById("pizzaAddons").value.split(",").map(a=>a.trim()).filter(Boolean);
+      const pizza = new PizzaBuilder()
+        .setSize(document.getElementById("pizzaSize").value)
+        .setDelivery(document.getElementById("pizzaDelivery").value);
+      toppings.forEach(t=>pizza.addTopping(t));
+      addons.forEach(a=>pizza.addAddon(a));
+      document.getElementById("pizzaOrders").innerHTML += renderSummary("Pizza Order", pizza.build());
+    }
+
+    // Laptop Builder
+    class Laptop { constructor(ram, storage, gpu, warranty) { this.ram=ram; this.storage=storage; this.gpu=gpu; this.warranty=warranty; } }
+    class LaptopBuilder {
+      constructor(){ this.ram="8GB"; this.storage="256GB SSD"; this.gpu="Integrated"; this.warranty="1 Year"; }
+      setRAM(r){this.ram=r;return this;} setStorage(s){this.storage=s;return this;} setGPU(g){this.gpu=g;return this;}
+      extendWarranty(y){this.warranty=y+" Years";return this;} build(){return new Laptop(this.ram,this.storage,this.gpu,this.warranty);}
+    }
+    function buildLaptop() {
+      const laptop = new LaptopBuilder()
+        .setRAM(document.getElementById("laptopRam").value)
+        .setStorage(document.getElementById("laptopStorage").value)
+        .setGPU(document.getElementById("laptopGpu").value)
+        .extendWarranty(document.getElementById("laptopWarranty").value)
+        .build();
+      document.getElementById("laptopOrders").innerHTML += renderSummary("Laptop Config", laptop);
+    }
+
+    // Ride Builder
+    class Ride { constructor(pickup, drop, vehicle, time, payment) { this.pickup=pickup; this.drop=drop; this.vehicle=vehicle; this.time=time; this.payment=payment; } }
+    class RideBuilder {
+      constructor(){ this.pickup=""; this.drop=""; this.vehicle="Standard Car"; this.time="Now"; this.payment="Cash"; }
+      setPickup(p){this.pickup=p;return this;} setDrop(d){this.drop=d;return this;} setVehicle(v){this.vehicle=v;return this;}
+      setTime(t){this.time=t;return this;} setPayment(p){this.payment=p;return this;} build(){return new Ride(this.pickup,this.drop,this.vehicle,this.time,this.payment);}
+    }
+    function buildRide() {
+      const ride = new RideBuilder()
+        .setPickup(document.getElementById("ridePickup").value || "Default Pickup")
+        .setDrop(document.getElementById("rideDrop").value || "Default Drop")
+        .setVehicle(document.getElementById("rideVehicle").value)
+        .setTime(document.getElementById("rideTime").value)
+        .setPayment(document.getElementById("ridePayment").value)
+        .build();
+      document.getElementById("rideOrders").innerHTML += renderSummary("Ride Booking", ride);
+    }
+
+    // Loan Builder
+    class LoanApplication { constructor(name, loanType, amount, interest, documents, approvalStage) {
+      this.customerName=name; this.loanType=loanType; this.amount=amount; this.interest=interest;
+      this.documents=documents; this.approvalStage=approvalStage;
+    }}
+    class LoanBuilder {
+      constructor(){ this.name=""; this.loanType="Personal Loan"; this.amount=0; this.interest="10%"; this.documents=[]; this.approvalStage="Pending"; }
+      setName(n){this.name=n;return this;} setLoanType(l){this.loanType=l;return this;} setAmount(a){this.amount=a;return this;}
+      setInterest(i){this.interest=i;return this;} addDocument(d){this.documents.push(d);return this;} setApproval(s){this.approvalStage=s;return this;}
+      build(){return new LoanApplication(this.name,this.loanType,this.amount,this.interest,this.documents,this.approvalStage);}
+    }
+    function buildLoan() {
+      const docs = document.getElementById("loanDocs").value.split(",").map(d=>d.trim()).filter(Boolean);
+      const loan = new LoanBuilder()
+        .setName(document.getElementById("loanName").value || "Unknown")
+        .setLoanType(document.getElementById("loanType").value)
+        .setAmount(document.getElementById("loanAmount").value)
+        .setInterest(document.getElementById("loanInterest").value || "10%")
+        .setApproval(document.getElementById("loanStage").value);
+      docs.forEach(d=>loan.addDocument(d));
+      document.getElementById("loanOrders").innerHTML += renderSummary("Loan Application", loan.build());
+    }
+  </script>
+</body>
+</html>
